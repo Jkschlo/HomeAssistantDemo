@@ -1,0 +1,9 @@
+home_pro_dark:
+  primary-color: "#2f6fed"
+  accent-color: "#3b82f6"
+  primary-background-color: "#070e1a"
+  secondary-background-color: "#070e1a"
+  card-background-color: "#10192b"
+  primary-text-color: "#f4f7fb"
+  secondary-text-color: "#9aabc4"
+  divider-color: "#1d2c44"
