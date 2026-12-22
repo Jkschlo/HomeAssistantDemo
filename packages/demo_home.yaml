@@ -1,0 +1,1821 @@
+# =============================================================================
+# Portable HA Demo — interactive mock package (generic “Home”)
+# Copy to: /config/packages/demo_home.yaml
+# Requires: homeassistant.packages: !include_dir_named packages
+# Camera stills: /config/www/demo-cameras/*.jpg  (see www/demo-cameras/)
+# Entity IDs are cutover-ready for real Lutron / Sonos / UniFi / alarm later.
+# =============================================================================
+
+# ---------------------------------------------------------------------------
+# Helpers — lights (on + brightness + color temp mireds)
+# ---------------------------------------------------------------------------
+input_boolean:
+  living_room_ceiling:
+    name: Living Room Ceiling Power
+    icon: mdi:ceiling-light
+  living_room_lamp_left:
+    name: Living Room Lamp Left Power
+    icon: mdi:floor-lamp
+  living_room_lamp_right:
+    name: Living Room Lamp Right Power
+    icon: mdi:floor-lamp
+  kitchen_overhead:
+    name: Kitchen Overhead Power
+    icon: mdi:ceiling-light
+  kitchen_undercabinet:
+    name: Kitchen Undercabinet Power
+    icon: mdi:led-strip-variant
+  bedroom_ceiling:
+    name: Bedroom Ceiling Power
+    icon: mdi:ceiling-light
+  bedroom_bedside:
+    name: Bedroom Bedside Power
+    icon: mdi:lamp
+  exterior_porch:
+    name: Exterior Porch Power
+    icon: mdi:outdoor-lamp
+  exterior_path:
+    name: Exterior Path Power
+    icon: mdi:wall-sconce
+  garage_overhead:
+    name: Garage Overhead Power
+    icon: mdi:garage
+  garage_exterior:
+    name: Garage Exterior Power
+    icon: mdi:outdoor-lamp
+
+  # Locks (ON = locked). Swap to real lock.* entities later.
+  front_door_locked:
+    name: Front Door Locked
+    icon: mdi:lock
+    initial: true
+  back_door_locked:
+    name: Back Door Locked
+    icon: mdi:lock-open-variant
+    initial: false
+
+  # Sonos-style grouping (ON = joined to Living Room)
+  sonos_group_kitchen:
+    name: Kitchen Joined
+    icon: mdi:speaker-multiple
+    initial: true
+  sonos_group_bedroom:
+    name: Bedroom Joined
+    icon: mdi:speaker-multiple
+    initial: true
+
+  # Security zone toggles (ON = open / motion detected) — flip live in demos
+  demo_front_door_open:
+    name: Demo Front Door Open
+    icon: mdi:door-open
+  demo_back_door_open:
+    name: Demo Back Door Open
+    icon: mdi:door-open
+  demo_living_window_open:
+    name: Demo Living Window Open
+    icon: mdi:window-open
+  demo_motion_hall:
+    name: Demo Hall Motion
+    icon: mdi:motion-sensor
+  demo_garage_door_open:
+    name: Demo Garage Door Open
+    icon: mdi:garage-open
+  demo_smoke_kitchen:
+    name: Demo Kitchen Smoke
+    icon: mdi:smoke-detector
+  demo_water_leak:
+    name: Demo Water Leak
+    icon: mdi:water-alert
+
+  # Network
+  guest_wifi:
+    name: Guest Wi‑Fi
+    icon: mdi:wifi
+    initial: false
+
+  living_room_mute:
+    name: Living Room Mute
+  kitchen_mute:
+    name: Kitchen Mute
+  bedroom_mute:
+    name: Bedroom Mute
+
+input_number:
+  living_room_ceiling_bri:
+    name: Living Room Ceiling Brightness
+    min: 0
+    max: 255
+    step: 1
+    mode: slider
+    initial: 180
+  living_room_ceiling_ct:
+    name: Living Room Ceiling CT
+    min: 2000
+    max: 6500
+    step: 1
+    mode: box
+    initial: 3200
+  living_room_lamp_left_bri:
+    name: Living Room Lamp Left Brightness
+    min: 0
+    max: 255
+    step: 1
+    mode: slider
+    initial: 140
+  living_room_lamp_left_ct:
+    name: Living Room Lamp Left CT
+    min: 2000
+    max: 6500
+    step: 1
+    mode: box
+    initial: 2700
+  living_room_lamp_right_bri:
+    name: Living Room Lamp Right Brightness
+    min: 0
+    max: 255
+    step: 1
+    mode: slider
+    initial: 140
+  living_room_lamp_right_ct:
+    name: Living Room Lamp Right CT
+    min: 2000
+    max: 6500
+    step: 1
+    mode: box
+    initial: 2700
+  kitchen_overhead_bri:
+    name: Kitchen Overhead Brightness
+    min: 0
+    max: 255
+    step: 1
+    mode: slider
+    initial: 200
+  kitchen_overhead_ct:
+    name: Kitchen Overhead CT
+    min: 2000
+    max: 6500
+    step: 1
+    mode: box
+    initial: 3300
+  kitchen_undercabinet_bri:
+    name: Kitchen Undercabinet Brightness
+    min: 0
+    max: 255
+    step: 1
+    mode: slider
+    initial: 120
+  kitchen_undercabinet_ct:
+    name: Kitchen Undercabinet CT
+    min: 2000
+    max: 6500
+    step: 1
+    mode: box
+    initial: 3600
+  bedroom_ceiling_bri:
+    name: Bedroom Ceiling Brightness
+    min: 0
+    max: 255
+    step: 1
+    mode: slider
+    initial: 160
+  bedroom_ceiling_ct:
+    name: Bedroom Ceiling CT
+    min: 2000
+    max: 6500
+    step: 1
+    mode: box
+    initial: 2900
+  bedroom_bedside_bri:
+    name: Bedroom Bedside Brightness
+    min: 0
+    max: 255
+    step: 1
+    mode: slider
+    initial: 80
+  bedroom_bedside_ct:
+    name: Bedroom Bedside CT
+    min: 2000
+    max: 6500
+    step: 1
+    mode: box
+    initial: 2400
+  exterior_porch_bri:
+    name: Exterior Porch Brightness
+    min: 0
+    max: 255
+    step: 1
+    mode: slider
+    initial: 200
+  exterior_porch_ct:
+    name: Exterior Porch CT
+    min: 2000
+    max: 6500
+    step: 1
+    mode: box
+    initial: 3300
+  exterior_path_bri:
+    name: Exterior Path Brightness
+    min: 0
+    max: 255
+    step: 1
+    mode: slider
+    initial: 160
+  exterior_path_ct:
+    name: Exterior Path CT
+    min: 2000
+    max: 6500
+    step: 1
+    mode: box
+    initial: 3200
+  garage_overhead_bri:
+    name: Garage Overhead Brightness
+    min: 0
+    max: 255
+    step: 1
+    mode: slider
+    initial: 180
+  garage_overhead_ct:
+    name: Garage Overhead CT
+    min: 2000
+    max: 6500
+    step: 1
+    mode: box
+    initial: 4000
+  garage_exterior_bri:
+    name: Garage Exterior Brightness
+    min: 0
+    max: 255
+    step: 1
+    mode: slider
+    initial: 160
+  garage_exterior_ct:
+    name: Garage Exterior CT
+    min: 2000
+    max: 6500
+    step: 1
+    mode: box
+    initial: 3000
+
+  # Media volumes 0–100 (template maps to 0.0–1.0)
+  living_room_volume:
+    name: Living Room Volume
+    min: 0
+    max: 100
+    step: 1
+    unit_of_measurement: "%"
+    mode: slider
+    initial: 60
+  kitchen_volume:
+    name: Kitchen Volume
+    min: 0
+    max: 100
+    step: 1
+    unit_of_measurement: "%"
+    mode: slider
+    initial: 40
+  bedroom_volume:
+    name: Bedroom Volume
+    min: 0
+    max: 100
+    step: 1
+    unit_of_measurement: "%"
+    mode: slider
+    initial: 30
+
+  # UniFi-style client count (demo-adjustable)
+  unifi_client_count:
+    name: UniFi Clients Online
+    min: 1
+    max: 64
+    step: 1
+    mode: box
+    initial: 24
+
+input_select:
+  living_room_playback:
+    name: Living Room Playback
+    options:
+      - "off"
+      - idle
+      - playing
+      - paused
+    initial: playing
+  kitchen_playback:
+    name: Kitchen Playback
+    options:
+      - "off"
+      - idle
+      - playing
+      - paused
+    initial: playing
+  bedroom_playback:
+    name: Bedroom Playback
+    options:
+      - "off"
+      - idle
+      - playing
+      - paused
+    initial: playing
+
+  living_room_source:
+    name: Living Room Source
+    options:
+      - Spotify
+      - Radio
+      - TV Audio
+      - Line-In
+    initial: Spotify
+  kitchen_source:
+    name: Kitchen Source
+    options:
+      - Spotify
+      - Radio
+      - Podcast
+    initial: Radio
+  bedroom_source:
+    name: Bedroom Source
+    options:
+      - Spotify
+      - Sleep Sounds
+      - Radio
+    initial: Sleep Sounds
+
+input_text:
+  living_room_track:
+    name: Living Room Track
+    initial: "Good Days"
+    max: 64
+  living_room_artist:
+    name: Living Room Artist
+    initial: "SZA"
+    max: 64
+  kitchen_track:
+    name: Kitchen Track
+    initial: "Good Days"
+    max: 64
+  kitchen_artist:
+    name: Kitchen Artist
+    initial: "SZA"
+    max: 64
+  bedroom_track:
+    name: Bedroom Track
+    initial: "Good Days"
+    max: 64
+  bedroom_artist:
+    name: Bedroom Artist
+    initial: "SZA"
+    max: 64
+
+# ---------------------------------------------------------------------------
+# Manual alarm (stock HA — no Alarm.com). Optionally replace with Alarmo later.
+# Default code 1234; code_arm_required false for frictionless tablet demos.
+# ---------------------------------------------------------------------------
+alarm_control_panel:
+  - platform: manual
+    name: Home Alarm
+    unique_id: demo_home_alarm
+    code: "1234"
+    code_arm_required: false
+    arming_time: 0
+    delay_time: 0
+    trigger_time: 120
+    disarm_after_trigger: true
+
+# ---------------------------------------------------------------------------
+# Cameras — do NOT use YAML local_file (removed by HA).
+# Add via UI after restart: Settings → Devices & services → Add integration
+# → Local file → point each at /config/www/demo-cameras/*.jpg
+# Expected entity_ids: camera.front_door, camera.driveway, camera.back_yard,
+# camera.garage (rename in UI if HA assigns different names).
+# JPGs still live at /config/www/demo-cameras/ (served as /local/demo-cameras/).
+# ---------------------------------------------------------------------------
+
+# ---------------------------------------------------------------------------
+# Template lights, media, sensors, binary_sensors
+# ---------------------------------------------------------------------------
+template:
+  # ---- Lights (Lutron-style entity IDs) ------------------------------------
+  - light:
+      - default_entity_id: light.living_room_ceiling
+        name: Living Room Ceiling
+        unique_id: demo_light_living_room_ceiling
+        icon: mdi:ceiling-light
+        state: "{{ is_state('input_boolean.living_room_ceiling', 'on') }}"
+        level: "{{ states('input_number.living_room_ceiling_bri') | int(0) }}"
+        temperature_kelvin: "{{ states('input_number.living_room_ceiling_ct') | int(3200) }}"
+        min_kelvin: 2000
+        max_kelvin: 6500
+        turn_on:
+          - action: input_boolean.turn_on
+            target:
+              entity_id: input_boolean.living_room_ceiling
+          - action: input_number.set_value
+            target:
+              entity_id: input_number.living_room_ceiling_bri
+            data:
+              value: "{{ brightness | default(states('input_number.living_room_ceiling_bri') | int(180)) }}"
+          - action: input_number.set_value
+            target:
+              entity_id: input_number.living_room_ceiling_ct
+            data:
+              value: "{{ color_temp_kelvin | default(states('input_number.living_room_ceiling_ct') | int(320)) }}"
+        turn_off:
+          - action: input_boolean.turn_off
+            target:
+              entity_id: input_boolean.living_room_ceiling
+        set_level:
+          - action: input_boolean.turn_on
+            target:
+              entity_id: input_boolean.living_room_ceiling
+          - action: input_number.set_value
+            target:
+              entity_id: input_number.living_room_ceiling_bri
+            data:
+              value: "{{ brightness }}"
+        set_temperature:
+          - action: input_boolean.turn_on
+            target:
+              entity_id: input_boolean.living_room_ceiling
+          - action: input_number.set_value
+            target:
+              entity_id: input_number.living_room_ceiling_ct
+            data:
+              value: "{{ color_temp_kelvin }}"
+
+      - default_entity_id: light.living_room_lamp_left
+        name: Living Room Lamp Left
+        unique_id: demo_light_living_room_lamp_left
+        icon: mdi:floor-lamp
+        state: "{{ is_state('input_boolean.living_room_lamp_left', 'on') }}"
+        level: "{{ states('input_number.living_room_lamp_left_bri') | int(0) }}"
+        temperature_kelvin: "{{ states('input_number.living_room_lamp_left_ct') | int(2700) }}"
+        min_kelvin: 2000
+        max_kelvin: 6500
+        turn_on:
+          - action: input_boolean.turn_on
+            target:
+              entity_id: input_boolean.living_room_lamp_left
+          - action: input_number.set_value
+            target:
+              entity_id: input_number.living_room_lamp_left_bri
+            data:
+              value: "{{ brightness | default(states('input_number.living_room_lamp_left_bri') | int(140)) }}"
+          - action: input_number.set_value
+            target:
+              entity_id: input_number.living_room_lamp_left_ct
+            data:
+              value: "{{ color_temp_kelvin | default(states('input_number.living_room_lamp_left_ct') | int(370)) }}"
+        turn_off:
+          - action: input_boolean.turn_off
+            target:
+              entity_id: input_boolean.living_room_lamp_left
+        set_level:
+          - action: input_boolean.turn_on
+            target:
+              entity_id: input_boolean.living_room_lamp_left
+          - action: input_number.set_value
+            target:
+              entity_id: input_number.living_room_lamp_left_bri
+            data:
+              value: "{{ brightness }}"
+        set_temperature:
+          - action: input_boolean.turn_on
+            target:
+              entity_id: input_boolean.living_room_lamp_left
+          - action: input_number.set_value
+            target:
+              entity_id: input_number.living_room_lamp_left_ct
+            data:
+              value: "{{ color_temp_kelvin }}"
+
+      - default_entity_id: light.living_room_lamp_right
+        name: Living Room Lamp Right
+        unique_id: demo_light_living_room_lamp_right
+        icon: mdi:floor-lamp
+        state: "{{ is_state('input_boolean.living_room_lamp_right', 'on') }}"
+        level: "{{ states('input_number.living_room_lamp_right_bri') | int(0) }}"
+        temperature_kelvin: "{{ states('input_number.living_room_lamp_right_ct') | int(2700) }}"
+        min_kelvin: 2000
+        max_kelvin: 6500
+        turn_on:
+          - action: input_boolean.turn_on
+            target:
+              entity_id: input_boolean.living_room_lamp_right
+          - action: input_number.set_value
+            target:
+              entity_id: input_number.living_room_lamp_right_bri
+            data:
+              value: "{{ brightness | default(states('input_number.living_room_lamp_right_bri') | int(140)) }}"
+          - action: input_number.set_value
+            target:
+              entity_id: input_number.living_room_lamp_right_ct
+            data:
+              value: "{{ color_temp_kelvin | default(states('input_number.living_room_lamp_right_ct') | int(370)) }}"
+        turn_off:
+          - action: input_boolean.turn_off
+            target:
+              entity_id: input_boolean.living_room_lamp_right
+        set_level:
+          - action: input_boolean.turn_on
+            target:
+              entity_id: input_boolean.living_room_lamp_right
+          - action: input_number.set_value
+            target:
+              entity_id: input_number.living_room_lamp_right_bri
+            data:
+              value: "{{ brightness }}"
+        set_temperature:
+          - action: input_boolean.turn_on
+            target:
+              entity_id: input_boolean.living_room_lamp_right
+          - action: input_number.set_value
+            target:
+              entity_id: input_number.living_room_lamp_right_ct
+            data:
+              value: "{{ color_temp_kelvin }}"
+
+      - default_entity_id: light.kitchen_overhead
+        name: Kitchen Overhead
+        unique_id: demo_light_kitchen_overhead
+        icon: mdi:ceiling-light
+        state: "{{ is_state('input_boolean.kitchen_overhead', 'on') }}"
+        level: "{{ states('input_number.kitchen_overhead_bri') | int(0) }}"
+        temperature_kelvin: "{{ states('input_number.kitchen_overhead_ct') | int(3300) }}"
+        min_kelvin: 2000
+        max_kelvin: 6500
+        turn_on:
+          - action: input_boolean.turn_on
+            target:
+              entity_id: input_boolean.kitchen_overhead
+          - action: input_number.set_value
+            target:
+              entity_id: input_number.kitchen_overhead_bri
+            data:
+              value: "{{ brightness | default(states('input_number.kitchen_overhead_bri') | int(200)) }}"
+          - action: input_number.set_value
+            target:
+              entity_id: input_number.kitchen_overhead_ct
+            data:
+              value: "{{ color_temp_kelvin | default(states('input_number.kitchen_overhead_ct') | int(300)) }}"
+        turn_off:
+          - action: input_boolean.turn_off
+            target:
+              entity_id: input_boolean.kitchen_overhead
+        set_level:
+          - action: input_boolean.turn_on
+            target:
+              entity_id: input_boolean.kitchen_overhead
+          - action: input_number.set_value
+            target:
+              entity_id: input_number.kitchen_overhead_bri
+            data:
+              value: "{{ brightness }}"
+        set_temperature:
+          - action: input_boolean.turn_on
+            target:
+              entity_id: input_boolean.kitchen_overhead
+          - action: input_number.set_value
+            target:
+              entity_id: input_number.kitchen_overhead_ct
+            data:
+              value: "{{ color_temp_kelvin }}"
+
+      - default_entity_id: light.kitchen_undercabinet
+        name: Kitchen Undercabinet
+        unique_id: demo_light_kitchen_undercabinet
+        icon: mdi:led-strip-variant
+        state: "{{ is_state('input_boolean.kitchen_undercabinet', 'on') }}"
+        level: "{{ states('input_number.kitchen_undercabinet_bri') | int(0) }}"
+        temperature_kelvin: "{{ states('input_number.kitchen_undercabinet_ct') | int(3600) }}"
+        min_kelvin: 2000
+        max_kelvin: 6500
+        turn_on:
+          - action: input_boolean.turn_on
+            target:
+              entity_id: input_boolean.kitchen_undercabinet
+          - action: input_number.set_value
+            target:
+              entity_id: input_number.kitchen_undercabinet_bri
+            data:
+              value: "{{ brightness | default(states('input_number.kitchen_undercabinet_bri') | int(120)) }}"
+          - action: input_number.set_value
+            target:
+              entity_id: input_number.kitchen_undercabinet_ct
+            data:
+              value: "{{ color_temp_kelvin | default(states('input_number.kitchen_undercabinet_ct') | int(280)) }}"
+        turn_off:
+          - action: input_boolean.turn_off
+            target:
+              entity_id: input_boolean.kitchen_undercabinet
+        set_level:
+          - action: input_boolean.turn_on
+            target:
+              entity_id: input_boolean.kitchen_undercabinet
+          - action: input_number.set_value
+            target:
+              entity_id: input_number.kitchen_undercabinet_bri
+            data:
+              value: "{{ brightness }}"
+        set_temperature:
+          - action: input_boolean.turn_on
+            target:
+              entity_id: input_boolean.kitchen_undercabinet
+          - action: input_number.set_value
+            target:
+              entity_id: input_number.kitchen_undercabinet_ct
+            data:
+              value: "{{ color_temp_kelvin }}"
+
+      - default_entity_id: light.bedroom_ceiling
+        name: Bedroom Ceiling
+        unique_id: demo_light_bedroom_ceiling
+        icon: mdi:ceiling-light
+        state: "{{ is_state('input_boolean.bedroom_ceiling', 'on') }}"
+        level: "{{ states('input_number.bedroom_ceiling_bri') | int(0) }}"
+        temperature_kelvin: "{{ states('input_number.bedroom_ceiling_ct') | int(2900) }}"
+        min_kelvin: 2000
+        max_kelvin: 6500
+        turn_on:
+          - action: input_boolean.turn_on
+            target:
+              entity_id: input_boolean.bedroom_ceiling
+          - action: input_number.set_value
+            target:
+              entity_id: input_number.bedroom_ceiling_bri
+            data:
+              value: "{{ brightness | default(states('input_number.bedroom_ceiling_bri') | int(160)) }}"
+          - action: input_number.set_value
+            target:
+              entity_id: input_number.bedroom_ceiling_ct
+            data:
+              value: "{{ color_temp_kelvin | default(states('input_number.bedroom_ceiling_ct') | int(350)) }}"
+        turn_off:
+          - action: input_boolean.turn_off
+            target:
+              entity_id: input_boolean.bedroom_ceiling
+        set_level:
+          - action: input_boolean.turn_on
+            target:
+              entity_id: input_boolean.bedroom_ceiling
+          - action: input_number.set_value
+            target:
+              entity_id: input_number.bedroom_ceiling_bri
+            data:
+              value: "{{ brightness }}"
+        set_temperature:
+          - action: input_boolean.turn_on
+            target:
+              entity_id: input_boolean.bedroom_ceiling
+          - action: input_number.set_value
+            target:
+              entity_id: input_number.bedroom_ceiling_ct
+            data:
+              value: "{{ color_temp_kelvin }}"
+
+      - default_entity_id: light.bedroom_bedside
+        name: Bedroom Bedside
+        unique_id: demo_light_bedroom_bedside
+        icon: mdi:lamp
+        state: "{{ is_state('input_boolean.bedroom_bedside', 'on') }}"
+        level: "{{ states('input_number.bedroom_bedside_bri') | int(0) }}"
+        temperature_kelvin: "{{ states('input_number.bedroom_bedside_ct') | int(2400) }}"
+        min_kelvin: 2000
+        max_kelvin: 6500
+        turn_on:
+          - action: input_boolean.turn_on
+            target:
+              entity_id: input_boolean.bedroom_bedside
+          - action: input_number.set_value
+            target:
+              entity_id: input_number.bedroom_bedside_bri
+            data:
+              value: "{{ brightness | default(states('input_number.bedroom_bedside_bri') | int(80)) }}"
+          - action: input_number.set_value
+            target:
+              entity_id: input_number.bedroom_bedside_ct
+            data:
+              value: "{{ color_temp_kelvin | default(states('input_number.bedroom_bedside_ct') | int(420)) }}"
+        turn_off:
+          - action: input_boolean.turn_off
+            target:
+              entity_id: input_boolean.bedroom_bedside
+        set_level:
+          - action: input_boolean.turn_on
+            target:
+              entity_id: input_boolean.bedroom_bedside
+          - action: input_number.set_value
+            target:
+              entity_id: input_number.bedroom_bedside_bri
+            data:
+              value: "{{ brightness }}"
+        set_temperature:
+          - action: input_boolean.turn_on
+            target:
+              entity_id: input_boolean.bedroom_bedside
+          - action: input_number.set_value
+            target:
+              entity_id: input_number.bedroom_bedside_ct
+            data:
+              value: "{{ color_temp_kelvin }}"
+
+      - default_entity_id: light.exterior_porch
+        name: Exterior Porch
+        unique_id: demo_light_exterior_porch
+        icon: mdi:outdoor-lamp
+        state: "{{ is_state('input_boolean.exterior_porch', 'on') }}"
+        level: "{{ states('input_number.exterior_porch_bri') | int(0) }}"
+        temperature_kelvin: "{{ states('input_number.exterior_porch_ct') | int(3300) }}"
+        min_kelvin: 2000
+        max_kelvin: 6500
+        turn_on:
+          - action: input_boolean.turn_on
+            target:
+              entity_id: input_boolean.exterior_porch
+          - action: input_number.set_value
+            target:
+              entity_id: input_number.exterior_porch_bri
+            data:
+              value: "{{ brightness | default(states('input_number.exterior_porch_bri') | int(200)) }}"
+          - action: input_number.set_value
+            target:
+              entity_id: input_number.exterior_porch_ct
+            data:
+              value: "{{ color_temp_kelvin | default(states('input_number.exterior_porch_ct') | int(300)) }}"
+        turn_off:
+          - action: input_boolean.turn_off
+            target:
+              entity_id: input_boolean.exterior_porch
+        set_level:
+          - action: input_boolean.turn_on
+            target:
+              entity_id: input_boolean.exterior_porch
+          - action: input_number.set_value
+            target:
+              entity_id: input_number.exterior_porch_bri
+            data:
+              value: "{{ brightness }}"
+        set_temperature:
+          - action: input_boolean.turn_on
+            target:
+              entity_id: input_boolean.exterior_porch
+          - action: input_number.set_value
+            target:
+              entity_id: input_number.exterior_porch_ct
+            data:
+              value: "{{ color_temp_kelvin }}"
+
+      - default_entity_id: light.exterior_path
+        name: Exterior Path
+        unique_id: demo_light_exterior_path
+        icon: mdi:wall-sconce
+        state: "{{ is_state('input_boolean.exterior_path', 'on') }}"
+        level: "{{ states('input_number.exterior_path_bri') | int(0) }}"
+        temperature_kelvin: "{{ states('input_number.exterior_path_ct') | int(3200) }}"
+        min_kelvin: 2000
+        max_kelvin: 6500
+        turn_on:
+          - action: input_boolean.turn_on
+            target:
+              entity_id: input_boolean.exterior_path
+          - action: input_number.set_value
+            target:
+              entity_id: input_number.exterior_path_bri
+            data:
+              value: "{{ brightness | default(states('input_number.exterior_path_bri') | int(160)) }}"
+          - action: input_number.set_value
+            target:
+              entity_id: input_number.exterior_path_ct
+            data:
+              value: "{{ color_temp_kelvin | default(states('input_number.exterior_path_ct') | int(310)) }}"
+        turn_off:
+          - action: input_boolean.turn_off
+            target:
+              entity_id: input_boolean.exterior_path
+        set_level:
+          - action: input_boolean.turn_on
+            target:
+              entity_id: input_boolean.exterior_path
+          - action: input_number.set_value
+            target:
+              entity_id: input_number.exterior_path_bri
+            data:
+              value: "{{ brightness }}"
+        set_temperature:
+          - action: input_boolean.turn_on
+            target:
+              entity_id: input_boolean.exterior_path
+          - action: input_number.set_value
+            target:
+              entity_id: input_number.exterior_path_ct
+            data:
+              value: "{{ color_temp_kelvin }}"
+
+
+      - default_entity_id: light.garage_overhead
+        name: Garage Overhead
+        unique_id: demo_light_garage_overhead
+        icon: mdi:garage
+        state: "{{ is_state('input_boolean.garage_overhead', 'on') }}"
+        level: "{{ states('input_number.garage_overhead_bri') | int(0) }}"
+        temperature_kelvin: "{{ states('input_number.garage_overhead_ct') | int(4000) }}"
+        min_kelvin: 2000
+        max_kelvin: 6500
+        turn_on:
+          - action: input_boolean.turn_on
+            target:
+              entity_id: input_boolean.garage_overhead
+          - action: input_number.set_value
+            target:
+              entity_id: input_number.garage_overhead_bri
+            data:
+              value: "{{ brightness | default(states('input_number.garage_overhead_bri') | int(180)) }}"
+          - action: input_number.set_value
+            target:
+              entity_id: input_number.garage_overhead_ct
+            data:
+              value: "{{ color_temp_kelvin | default(states('input_number.garage_overhead_ct') | int(4000)) }}"
+        turn_off:
+          - action: input_boolean.turn_off
+            target:
+              entity_id: input_boolean.garage_overhead
+        set_level:
+          - action: input_boolean.turn_on
+            target:
+              entity_id: input_boolean.garage_overhead
+          - action: input_number.set_value
+            target:
+              entity_id: input_number.garage_overhead_bri
+            data:
+              value: "{{ brightness }}"
+        set_temperature:
+          - action: input_boolean.turn_on
+            target:
+              entity_id: input_boolean.garage_overhead
+          - action: input_number.set_value
+            target:
+              entity_id: input_number.garage_overhead_ct
+            data:
+              value: "{{ color_temp_kelvin }}"
+
+      - default_entity_id: light.garage_exterior
+        name: Garage Exterior
+        unique_id: demo_light_garage_exterior
+        icon: mdi:outdoor-lamp
+        state: "{{ is_state('input_boolean.garage_exterior', 'on') }}"
+        level: "{{ states('input_number.garage_exterior_bri') | int(0) }}"
+        temperature_kelvin: "{{ states('input_number.garage_exterior_ct') | int(3000) }}"
+        min_kelvin: 2000
+        max_kelvin: 6500
+        turn_on:
+          - action: input_boolean.turn_on
+            target:
+              entity_id: input_boolean.garage_exterior
+          - action: input_number.set_value
+            target:
+              entity_id: input_number.garage_exterior_bri
+            data:
+              value: "{{ brightness | default(states('input_number.garage_exterior_bri') | int(160)) }}"
+          - action: input_number.set_value
+            target:
+              entity_id: input_number.garage_exterior_ct
+            data:
+              value: "{{ color_temp_kelvin | default(states('input_number.garage_exterior_ct') | int(3000)) }}"
+        turn_off:
+          - action: input_boolean.turn_off
+            target:
+              entity_id: input_boolean.garage_exterior
+        set_level:
+          - action: input_boolean.turn_on
+            target:
+              entity_id: input_boolean.garage_exterior
+          - action: input_number.set_value
+            target:
+              entity_id: input_number.garage_exterior_bri
+            data:
+              value: "{{ brightness }}"
+        set_temperature:
+          - action: input_boolean.turn_on
+            target:
+              entity_id: input_boolean.garage_exterior
+          - action: input_number.set_value
+            target:
+              entity_id: input_number.garage_exterior_ct
+            data:
+              value: "{{ color_temp_kelvin }}"
+
+  # ---- Media players (Sonos-style zones) -----------------------------------
+  - media_player:
+      - default_entity_id: media_player.living_room
+        name: Living Room
+        unique_id: demo_media_living_room
+        device_class: speaker
+        state: "{{ states('input_select.living_room_playback') }}"
+        source: "{{ states('input_select.living_room_source') }}"
+        source_list: "{{ ['Spotify', 'Radio', 'TV Audio', 'Line-In'] }}"
+        volume_level: "{{ states('input_number.living_room_volume') | float(0) / 100 }}"
+        is_volume_muted: "{{ is_state('input_boolean.living_room_mute', 'on') }}"
+        media_title: "{{ states('input_text.living_room_track') }}"
+        media_artist: "{{ states('input_text.living_room_artist') }}"
+        media_album_name: Good Days
+        media_next_track:
+          - action: script.turn_on
+            target:
+              entity_id: script.sonos_next_track
+        media_previous_track:
+          - action: script.turn_on
+            target:
+              entity_id: script.sonos_previous_track
+        media_play:
+          - action: input_select.select_option
+            target:
+              entity_id: input_select.living_room_playback
+            data:
+              option: playing
+        media_pause:
+          - action: input_select.select_option
+            target:
+              entity_id: input_select.living_room_playback
+            data:
+              option: paused
+        media_stop:
+          - action: input_select.select_option
+            target:
+              entity_id: input_select.living_room_playback
+            data:
+              option: idle
+        volume_set:
+          - action: input_number.set_value
+            target:
+              entity_id: input_number.living_room_volume
+            data:
+              value: "{{ (volume_level * 100) | round(0) }}"
+        volume_mute:
+          - action: "input_boolean.turn_{{ 'on' if is_volume_muted else 'off' }}"
+            target:
+              entity_id: input_boolean.living_room_mute
+        select_source:
+          - action: input_select.select_option
+            target:
+              entity_id: input_select.living_room_source
+            data:
+              option: "{{ source }}"
+          - action: input_text.set_value
+            target:
+              entity_id: input_text.living_room_track
+            data:
+              value: "{{ source }}"
+
+      - default_entity_id: media_player.kitchen
+        name: Kitchen
+        unique_id: demo_media_kitchen
+        device_class: speaker
+        state: "{{ states('input_select.kitchen_playback') }}"
+        source: "{{ states('input_select.kitchen_source') }}"
+        source_list: "{{ ['Spotify', 'Radio', 'Podcast'] }}"
+        volume_level: "{{ states('input_number.kitchen_volume') | float(0) / 100 }}"
+        is_volume_muted: "{{ is_state('input_boolean.kitchen_mute', 'on') }}"
+        media_title: "{{ states('input_text.kitchen_track') }}"
+        media_artist: "{{ states('input_text.kitchen_artist') }}"
+        media_album_name: Good Days
+        media_next_track:
+          - action: script.turn_on
+            target:
+              entity_id: script.sonos_next_track
+        media_previous_track:
+          - action: script.turn_on
+            target:
+              entity_id: script.sonos_previous_track
+        media_play:
+          - action: input_select.select_option
+            target:
+              entity_id: input_select.kitchen_playback
+            data:
+              option: playing
+        media_pause:
+          - action: input_select.select_option
+            target:
+              entity_id: input_select.kitchen_playback
+            data:
+              option: paused
+        media_stop:
+          - action: input_select.select_option
+            target:
+              entity_id: input_select.kitchen_playback
+            data:
+              option: idle
+        volume_set:
+          - action: input_number.set_value
+            target:
+              entity_id: input_number.kitchen_volume
+            data:
+              value: "{{ (volume_level * 100) | round(0) }}"
+        volume_mute:
+          - action: "input_boolean.turn_{{ 'on' if is_volume_muted else 'off' }}"
+            target:
+              entity_id: input_boolean.kitchen_mute
+        select_source:
+          - action: input_select.select_option
+            target:
+              entity_id: input_select.kitchen_source
+            data:
+              option: "{{ source }}"
+          - action: input_text.set_value
+            target:
+              entity_id: input_text.kitchen_track
+            data:
+              value: "{{ source }}"
+
+      - default_entity_id: media_player.bedroom
+        name: Bedroom
+        unique_id: demo_media_bedroom
+        device_class: speaker
+        state: "{{ states('input_select.bedroom_playback') }}"
+        source: "{{ states('input_select.bedroom_source') }}"
+        source_list: "{{ ['Spotify', 'Sleep Sounds', 'Radio'] }}"
+        volume_level: "{{ states('input_number.bedroom_volume') | float(0) / 100 }}"
+        is_volume_muted: "{{ is_state('input_boolean.bedroom_mute', 'on') }}"
+        media_title: "{{ states('input_text.bedroom_track') }}"
+        media_artist: "{{ states('input_text.bedroom_artist') }}"
+        media_album_name: Good Days
+        media_next_track:
+          - action: script.turn_on
+            target:
+              entity_id: script.sonos_next_track
+        media_previous_track:
+          - action: script.turn_on
+            target:
+              entity_id: script.sonos_previous_track
+        media_play:
+          - action: input_select.select_option
+            target:
+              entity_id: input_select.bedroom_playback
+            data:
+              option: playing
+        media_pause:
+          - action: input_select.select_option
+            target:
+              entity_id: input_select.bedroom_playback
+            data:
+              option: paused
+        media_stop:
+          - action: input_select.select_option
+            target:
+              entity_id: input_select.bedroom_playback
+            data:
+              option: idle
+        volume_set:
+          - action: input_number.set_value
+            target:
+              entity_id: input_number.bedroom_volume
+            data:
+              value: "{{ (volume_level * 100) | round(0) }}"
+        volume_mute:
+          - action: "input_boolean.turn_{{ 'on' if is_volume_muted else 'off' }}"
+            target:
+              entity_id: input_boolean.bedroom_mute
+        select_source:
+          - action: input_select.select_option
+            target:
+              entity_id: input_select.bedroom_source
+            data:
+              option: "{{ source }}"
+          - action: input_text.set_value
+            target:
+              entity_id: input_text.bedroom_track
+            data:
+              value: "{{ source }}"
+
+
+  # ---- Locks (Alarm.com / smart lock cutover) -------------------------------
+  - lock:
+      - default_entity_id: lock.front_door
+        name: Front Door
+        unique_id: demo_lock_front_door
+        state: "{{ 'locked' if is_state('input_boolean.front_door_locked', 'on') else 'unlocked' }}"
+        lock:
+          - action: input_boolean.turn_on
+            target:
+              entity_id: input_boolean.front_door_locked
+        unlock:
+          - action: input_boolean.turn_off
+            target:
+              entity_id: input_boolean.front_door_locked
+
+      - default_entity_id: lock.back_door
+        name: Back Door
+        unique_id: demo_lock_back_door
+        state: "{{ 'locked' if is_state('input_boolean.back_door_locked', 'on') else 'unlocked' }}"
+        lock:
+          - action: input_boolean.turn_on
+            target:
+              entity_id: input_boolean.back_door_locked
+        unlock:
+          - action: input_boolean.turn_off
+            target:
+              entity_id: input_boolean.back_door_locked
+
+  # ---- Security binary sensors ---------------------------------------------
+  - binary_sensor:
+      - default_entity_id: binary_sensor.front_door
+        name: Front Door
+        unique_id: demo_binary_front_door
+        device_class: door
+        icon: mdi:door
+        state: "{{ is_state('input_boolean.demo_front_door_open', 'on') }}"
+
+      - default_entity_id: binary_sensor.back_door
+        name: Back Door
+        unique_id: demo_binary_back_door
+        device_class: door
+        icon: mdi:door
+        state: "{{ is_state('input_boolean.demo_back_door_open', 'on') }}"
+
+      - default_entity_id: binary_sensor.living_window
+        name: Living Window
+        unique_id: demo_binary_living_window
+        device_class: window
+        icon: mdi:window-closed-variant
+        state: "{{ is_state('input_boolean.demo_living_window_open', 'on') }}"
+
+      - default_entity_id: binary_sensor.motion_hall
+        name: Motion Hall
+        unique_id: demo_binary_motion_hall
+        device_class: motion
+        icon: mdi:motion-sensor
+        state: "{{ is_state('input_boolean.demo_motion_hall', 'on') }}"
+
+      - default_entity_id: binary_sensor.garage_door
+        name: Garage Door
+        unique_id: demo_binary_garage_door
+        device_class: garage_door
+        icon: mdi:garage
+        state: "{{ is_state('input_boolean.demo_garage_door_open', 'on') }}"
+
+      - default_entity_id: binary_sensor.smoke_kitchen
+        name: Kitchen Smoke
+        unique_id: demo_binary_smoke_kitchen
+        device_class: smoke
+        icon: mdi:smoke-detector
+        state: "{{ is_state('input_boolean.demo_smoke_kitchen', 'on') }}"
+
+      - default_entity_id: binary_sensor.water_leak
+        name: Water Leak
+        unique_id: demo_binary_water_leak
+        device_class: moisture
+        icon: mdi:water-alert
+        state: "{{ is_state('input_boolean.demo_water_leak', 'on') }}"
+
+      - default_entity_id: binary_sensor.house_perimeter_secure
+        name: House Perimeter Secure
+        unique_id: demo_binary_house_perimeter_secure
+        icon: mdi:shield-check
+        state: >-
+          {{ is_state('binary_sensor.front_door', 'off')
+             and is_state('binary_sensor.back_door', 'off')
+             and is_state('binary_sensor.living_window', 'off')
+             and is_state('binary_sensor.garage_door', 'off') }}
+
+  # ---- UniFi-style network glance + security summary -----------------------
+  - sensor:
+      - default_entity_id: sensor.unifi_wan_status
+        name: WAN Status
+        unique_id: demo_sensor_unifi_wan_status
+        icon: mdi:wan
+        state: Connected
+        attributes:
+          quality: Good
+          uplink: "UTR-US"
+
+      - default_entity_id: sensor.unifi_clients_online
+        name: Clients Online
+        unique_id: demo_sensor_unifi_clients_online
+        icon: mdi:devices
+        unit_of_measurement: clients
+        state: "{{ states('input_number.unifi_client_count') | int(0) }}"
+
+      - default_entity_id: sensor.unifi_gateway_uptime
+        name: Gateway Uptime
+        unique_id: demo_sensor_unifi_gateway_uptime
+        icon: mdi:timer-outline
+        state: "{{ (now().timestamp() | int % 86400 // 3600) + 14 }}h {{ (now().timestamp() | int % 3600 // 60) }}m"
+
+      - default_entity_id: sensor.guest_wifi_status
+        name: Guest Wi‑Fi Status
+        unique_id: demo_sensor_guest_wifi_status
+        icon: mdi:wifi
+        state: "{{ 'On' if is_state('input_boolean.guest_wifi', 'on') else 'Off' }}"
+
+      - default_entity_id: sensor.unifi_ap_online
+        name: Access Points Online
+        unique_id: demo_sensor_unifi_ap_online
+        icon: mdi:access-point
+        state: "3"
+
+      - default_entity_id: sensor.unifi_ap_total
+        name: Access Points Total
+        unique_id: demo_sensor_unifi_ap_total
+        icon: mdi:access-point
+        state: "3"
+
+      - default_entity_id: sensor.unifi_wan_download
+        name: WAN Download
+        unique_id: demo_sensor_unifi_wan_download
+        icon: mdi:download
+        unit_of_measurement: Mbps
+        state: "412"
+
+      - default_entity_id: sensor.unifi_wan_upload
+        name: WAN Upload
+        unique_id: demo_sensor_unifi_wan_upload
+        icon: mdi:upload
+        unit_of_measurement: Mbps
+        state: "38"
+
+      - default_entity_id: sensor.unifi_latency
+        name: WAN Latency
+        unique_id: demo_sensor_unifi_latency
+        icon: mdi:timer-outline
+        unit_of_measurement: ms
+        state: "12"
+
+      - default_entity_id: sensor.lights_on_count
+        name: Lights On
+        unique_id: demo_sensor_lights_on_count
+        icon: mdi:lightbulb-group
+        state: >-
+          {{ [
+            'light.living_room_ceiling','light.living_room_lamp_left','light.living_room_lamp_right',
+            'light.kitchen_overhead','light.kitchen_undercabinet',
+            'light.bedroom_ceiling','light.bedroom_bedside',
+            'light.exterior_porch','light.exterior_path',
+            'light.garage_overhead','light.garage_exterior'
+          ] | select('is_state', 'on') | list | count }}
+
+      - default_entity_id: sensor.house_secure_summary
+        name: House Secure Summary
+        unique_id: demo_sensor_house_secure_summary
+        icon: mdi:home-shield
+        state: >-
+          {% set alarm = states('alarm_control_panel.home_alarm') %}
+          {% set secure = is_state('binary_sensor.house_perimeter_secure', 'on') %}
+          {% set motion = is_state('binary_sensor.motion_hall', 'on') %}
+          {% if not secure %}
+            Zones open
+          {% elif motion and alarm in ['armed_home', 'armed_away'] %}
+            Motion while armed
+          {% elif alarm == 'armed_away' and secure %}
+            Armed Away · Secure
+          {% elif alarm == 'armed_home' and secure %}
+            Armed Home · Secure
+          {% elif alarm == 'disarmed' and secure %}
+            Disarmed · All secure
+          {% else %}
+            {{ alarm | title }}
+          {% endif %}
+
+# ---------------------------------------------------------------------------
+# Scripts — scenes + demo tools (scripts beat HA scenes for template lights)
+# ---------------------------------------------------------------------------
+script:
+  scene_good_morning:
+    alias: Good Morning
+    icon: mdi:weather-sunset-up
+    mode: single
+    sequence:
+      - action: light.turn_on
+        target:
+          entity_id:
+            - light.living_room_ceiling
+            - light.kitchen_overhead
+            - light.kitchen_undercabinet
+            - light.bedroom_ceiling
+        data:
+          brightness: 220
+          color_temp_kelvin: 3600
+      - action: light.turn_off
+        target:
+          entity_id:
+            - light.living_room_lamp_left
+            - light.living_room_lamp_right
+            - light.bedroom_bedside
+            - light.exterior_porch
+            - light.exterior_path
+            - light.garage_overhead
+            - light.garage_exterior
+      - action: media_player.play_media
+        target:
+          entity_id: media_player.kitchen
+        data:
+          media_content_id: morning
+          media_content_type: music
+        continue_on_error: true
+      - action: input_select.select_option
+        target:
+          entity_id: input_select.kitchen_playback
+        data:
+          option: playing
+      - action: input_select.select_option
+        target:
+          entity_id: input_select.kitchen_source
+        data:
+          option: Radio
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.kitchen_track
+        data:
+          value: Morning News
+
+  scene_movie:
+    alias: Movie
+    icon: mdi:movie-open
+    mode: single
+    sequence:
+      - action: light.turn_on
+        target:
+          entity_id: light.living_room_lamp_left
+        data:
+          brightness: 40
+          color_temp_kelvin: 2400
+      - action: light.turn_on
+        target:
+          entity_id: light.living_room_lamp_right
+        data:
+          brightness: 40
+          color_temp_kelvin: 2400
+      - action: light.turn_off
+        target:
+          entity_id:
+            - light.living_room_ceiling
+            - light.kitchen_overhead
+            - light.kitchen_undercabinet
+            - light.bedroom_ceiling
+            - light.bedroom_bedside
+            - light.exterior_porch
+            - light.exterior_path
+            - light.garage_overhead
+            - light.garage_exterior
+      - action: input_select.select_option
+        target:
+          entity_id: input_select.living_room_playback
+        data:
+          option: playing
+      - action: input_select.select_option
+        target:
+          entity_id: input_select.living_room_source
+        data:
+          option: TV Audio
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.living_room_track
+        data:
+          value: TV Audio
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.living_room_volume
+        data:
+          value: 45
+
+  scene_dinner:
+    alias: Dinner
+    icon: mdi:silverware-fork-knife
+    mode: single
+    sequence:
+      - action: light.turn_on
+        target:
+          entity_id: light.kitchen_overhead
+        data:
+          brightness: 160
+          color_temp_kelvin: 2900
+      - action: light.turn_on
+        target:
+          entity_id: light.kitchen_undercabinet
+        data:
+          brightness: 200
+          color_temp_kelvin: 3200
+      - action: light.turn_on
+        target:
+          entity_id: light.living_room_ceiling
+        data:
+          brightness: 100
+          color_temp_kelvin: 2800
+      - action: light.turn_on
+        target:
+          entity_id:
+            - light.living_room_lamp_left
+            - light.living_room_lamp_right
+        data:
+          brightness: 90
+          color_temp_kelvin: 2600
+      - action: light.turn_off
+        target:
+          entity_id:
+            - light.bedroom_ceiling
+            - light.bedroom_bedside
+            - light.exterior_porch
+            - light.exterior_path
+            - light.garage_overhead
+            - light.garage_exterior
+      - action: input_select.select_option
+        target:
+          entity_id: input_select.kitchen_playback
+        data:
+          option: playing
+      - action: input_select.select_option
+        target:
+          entity_id: input_select.kitchen_source
+        data:
+          option: Spotify
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.kitchen_track
+        data:
+          value: Dinner Jazz
+
+  scene_away:
+    alias: Away
+    icon: mdi:home-export-outline
+    mode: single
+    sequence:
+      - action: script.turn_on
+        target:
+          entity_id: script.scene_all_off
+      - action: input_boolean.turn_off
+        target:
+          entity_id:
+            - input_boolean.demo_front_door_open
+            - input_boolean.demo_back_door_open
+            - input_boolean.demo_living_window_open
+            - input_boolean.demo_motion_hall
+      - action: alarm_control_panel.alarm_arm_away
+        target:
+          entity_id: alarm_control_panel.home_alarm
+
+  scene_all_off:
+    alias: All Off
+    icon: mdi:lightbulb-off
+    mode: single
+    sequence:
+      - action: light.turn_off
+        target:
+          entity_id:
+            - light.living_room_ceiling
+            - light.living_room_lamp_left
+            - light.living_room_lamp_right
+            - light.kitchen_overhead
+            - light.kitchen_undercabinet
+            - light.bedroom_ceiling
+            - light.bedroom_bedside
+            - light.exterior_porch
+            - light.exterior_path
+            - light.garage_overhead
+            - light.garage_exterior
+      - action: input_select.select_option
+        target:
+          entity_id:
+            - input_select.living_room_playback
+            - input_select.kitchen_playback
+            - input_select.bedroom_playback
+        data:
+          option: "off"
+
+  demo_reset:
+    alias: Demo Reset
+    icon: mdi:restore
+    mode: single
+    sequence:
+      - action: alarm_control_panel.alarm_disarm
+        target:
+          entity_id: alarm_control_panel.home_alarm
+        data:
+          code: "1234"
+      - action: input_boolean.turn_off
+        target:
+          entity_id:
+            - input_boolean.demo_front_door_open
+            - input_boolean.demo_back_door_open
+            - input_boolean.demo_living_window_open
+            - input_boolean.demo_motion_hall
+            - input_boolean.demo_garage_door_open
+            - input_boolean.demo_smoke_kitchen
+            - input_boolean.demo_water_leak
+            - input_boolean.guest_wifi
+            - input_boolean.living_room_mute
+            - input_boolean.kitchen_mute
+            - input_boolean.bedroom_mute
+            - input_boolean.back_door_locked
+      - action: input_boolean.turn_on
+        target:
+          entity_id:
+            - input_boolean.front_door_locked
+            - input_boolean.sonos_group_kitchen
+            - input_boolean.sonos_group_bedroom
+      - action: light.turn_on
+        target:
+          entity_id:
+            - light.living_room_ceiling
+            - light.living_room_lamp_left
+            - light.living_room_lamp_right
+        data:
+          brightness: 180
+          color_temp_kelvin: 3200
+      - action: light.turn_off
+        target:
+          entity_id:
+            - light.kitchen_overhead
+            - light.kitchen_undercabinet
+            - light.bedroom_ceiling
+            - light.bedroom_bedside
+            - light.exterior_porch
+            - light.exterior_path
+            - light.garage_overhead
+            - light.garage_exterior
+      - action: input_select.select_option
+        target:
+          entity_id: input_select.living_room_playback
+        data:
+          option: playing
+      - action: input_select.select_option
+        target:
+          entity_id: input_select.living_room_source
+        data:
+          option: Spotify
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.living_room_track
+        data:
+          value: Good Days
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.living_room_artist
+        data:
+          value: SZA
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.living_room_volume
+        data:
+          value: 60
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.kitchen_volume
+        data:
+          value: 40
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.bedroom_volume
+        data:
+          value: 30
+      - action: input_select.select_option
+        target:
+          entity_id: input_select.kitchen_playback
+        data:
+          option: playing
+      - action: input_select.select_option
+        target:
+          entity_id: input_select.bedroom_playback
+        data:
+          option: playing
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.unifi_client_count
+        data:
+          value: 24
+
+
+  sonos_next_track:
+    alias: Sonos Next Track
+    icon: mdi:skip-next
+    mode: queued
+    sequence:
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.living_room_track
+        data:
+          value: >-
+            {% set tracks = ['Good Days', 'Kill Bill', 'Snooze', 'Dreams'] %}
+            {% set i = tracks.index(states('input_text.living_room_track')) if states('input_text.living_room_track') in tracks else -1 %}
+            {{ tracks[(i + 1) % (tracks | length)] }}
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.living_room_artist
+        data:
+          value: >-
+            {{ 'Fleetwood Mac' if is_state('input_text.living_room_track', 'Dreams') else 'SZA' }}
+
+  sonos_previous_track:
+    alias: Sonos Previous Track
+    icon: mdi:skip-previous
+    mode: queued
+    sequence:
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.living_room_track
+        data:
+          value: >-
+            {% set tracks = ['Good Days', 'Kill Bill', 'Snooze', 'Dreams'] %}
+            {% set i = tracks.index(states('input_text.living_room_track')) if states('input_text.living_room_track') in tracks else 0 %}
+            {{ tracks[(i - 1) % (tracks | length)] }}
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.living_room_artist
+        data:
+          value: >-
+            {{ 'Fleetwood Mac' if is_state('input_text.living_room_track', 'Dreams') else 'SZA' }}
+
+  sonos_join_whole_home:
+    alias: Join Whole Home
+    icon: mdi:speaker-multiple
+    mode: single
+    sequence:
+      - action: input_boolean.turn_on
+        target:
+          entity_id:
+            - input_boolean.sonos_group_kitchen
+            - input_boolean.sonos_group_bedroom
+      - action: input_select.select_option
+        target:
+          entity_id:
+            - input_select.kitchen_playback
+            - input_select.bedroom_playback
+        data:
+          option: "{{ states('input_select.living_room_playback') }}"
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.kitchen_track
+        data:
+          value: "{{ states('input_text.living_room_track') }}"
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.bedroom_track
+        data:
+          value: "{{ states('input_text.living_room_track') }}"
+
+  sonos_stop_all:
+    alias: Sonos All Off
+    icon: mdi:stop
+    mode: single
+    sequence:
+      - action: media_player.media_stop
+        target:
+          entity_id:
+            - media_player.living_room
+            - media_player.kitchen
+            - media_player.bedroom
+
+  sonos_ungroup:
+    alias: Ungroup Speakers
+    icon: mdi:speaker-off
+    mode: single
+    sequence:
+      - action: input_boolean.turn_off
+        target:
+          entity_id:
+            - input_boolean.sonos_group_kitchen
+            - input_boolean.sonos_group_bedroom
+
+  simulate_device_join:
+    alias: Simulate Device Join
+    icon: mdi:account-plus
+    mode: queued
+    max: 10
+    sequence:
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.unifi_client_count
+        data:
+          value: >-
+            {{ [64, (states('input_number.unifi_client_count') | int(0)) + 1] | min }}
+
+  simulate_door_open:
+    alias: Simulate Front Door Open
+    icon: mdi:door-open
+    mode: single
+    sequence:
+      - action: input_boolean.turn_on
+        target:
+          entity_id: input_boolean.demo_front_door_open
+      - delay: "00:00:08"
+      - action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.demo_front_door_open
+
+# ---------------------------------------------------------------------------
+# Light automations — optional “reactivity polish” (keep zones consistent)
+# ---------------------------------------------------------------------------
+automation:
+  - id: demo_sync_living_room_volume_helper
+    alias: Demo — Keep Living Room volume helper aligned with the player
+    mode: restart
+    trigger:
+      - platform: state
+        entity_id: media_player.living_room
+        attribute: volume_level
+    condition:
+      - condition: template
+        value_template: "{{ state_attr('media_player.living_room', 'volume_level') is number }}"
+    action:
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.living_room_volume
+        data:
+          value: "{{ (state_attr('media_player.living_room', 'volume_level') * 100) | round(0) }}"
+  - id: demo_sync_kitchen_volume_helper
+    alias: Demo — Keep Kitchen volume helper aligned with the player
+    mode: restart
+    trigger:
+      - platform: state
+        entity_id: media_player.kitchen
+        attribute: volume_level
+    condition:
+      - condition: template
+        value_template: "{{ state_attr('media_player.kitchen', 'volume_level') is number }}"
+    action:
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.kitchen_volume
+        data:
+          value: "{{ (state_attr('media_player.kitchen', 'volume_level') * 100) | round(0) }}"
+  - id: demo_sync_bedroom_volume_helper
+    alias: Demo — Keep Bedroom volume helper aligned with the player
+    mode: restart
+    trigger:
+      - platform: state
+        entity_id: media_player.bedroom
+        attribute: volume_level
+    condition:
+      - condition: template
+        value_template: "{{ state_attr('media_player.bedroom', 'volume_level') is number }}"
+    action:
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.bedroom_volume
+        data:
+          value: "{{ (state_attr('media_player.bedroom', 'volume_level') * 100) | round(0) }}"
+  - id: demo_push_living_room_volume
+    alias: Demo — Push Living Room volume helper to the player
+    mode: restart
+    trigger:
+      - platform: state
+        entity_id: input_number.living_room_volume
+    condition:
+      - condition: template
+        value_template: "{{ state_attr('media_player.living_room', 'volume_level') is number and ((state_attr('media_player.living_room', 'volume_level') * 100) | round(0) != states('input_number.living_room_volume') | int(0)) }}"
+    action:
+      - action: media_player.volume_set
+        target:
+          entity_id: media_player.living_room
+        data:
+          volume_level: "{{ states('input_number.living_room_volume') | float(0) / 100 }}"
+  - id: demo_push_kitchen_volume
+    alias: Demo — Push Kitchen volume helper to the player
+    mode: restart
+    trigger:
+      - platform: state
+        entity_id: input_number.kitchen_volume
+    condition:
+      - condition: template
+        value_template: "{{ state_attr('media_player.kitchen', 'volume_level') is number and ((state_attr('media_player.kitchen', 'volume_level') * 100) | round(0) != states('input_number.kitchen_volume') | int(0)) }}"
+    action:
+      - action: media_player.volume_set
+        target:
+          entity_id: media_player.kitchen
+        data:
+          volume_level: "{{ states('input_number.kitchen_volume') | float(0) / 100 }}"
+  - id: demo_push_bedroom_volume
+    alias: Demo — Push Bedroom volume helper to the player
+    mode: restart
+    trigger:
+      - platform: state
+        entity_id: input_number.bedroom_volume
+    condition:
+      - condition: template
+        value_template: "{{ state_attr('media_player.bedroom', 'volume_level') is number and ((state_attr('media_player.bedroom', 'volume_level') * 100) | round(0) != states('input_number.bedroom_volume') | int(0)) }}"
+    action:
+      - action: media_player.volume_set
+        target:
+          entity_id: media_player.bedroom
+        data:
+          volume_level: "{{ states('input_number.bedroom_volume') | float(0) / 100 }}"
+  - id: demo_alarm_trigger_on_open_while_armed
+    alias: Demo — Trigger alarm if zone opens while armed
+    mode: single
+    trigger:
+      - platform: state
+        entity_id:
+          - binary_sensor.front_door
+          - binary_sensor.back_door
+          - binary_sensor.living_window
+          - binary_sensor.garage_door
+          - binary_sensor.motion_hall
+          - binary_sensor.smoke_kitchen
+          - binary_sensor.water_leak
+        to: "on"
+    condition:
+      - condition: state
+        entity_id: alarm_control_panel.home_alarm
+        state:
+          - armed_away
+          - armed_home
+    action:
+      - action: alarm_control_panel.alarm_trigger
+        target:
+          entity_id: alarm_control_panel.home_alarm
