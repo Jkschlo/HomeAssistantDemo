@@ -6,4 +6,4 @@
 4. Paste `dashboards/home-pro.yaml` into the `home-pro` dashboard.
 5. Hard-refresh the tablet. Run Settings → Demo Reset.
 
-Replace any still by overwriting the same filename in `/config/www/demo-cameras/`. Home uses `driveway-night.jpg`, `album-art.jpg`, `gateway.png`, and `logos.png`. `album-art-plain.jpg` is the unlabeled album if you want to swap the cover.
+Replace any still by overwriting the same filename in `/config/www/demo-cameras/`. Home uses `driveway-night.jpg`, `album-art.jpg`, `gateway.png`, and `logos.png`. `album-art.jpg` is the Rumours cover. Demo Reset starts playback on The Chain by Fleetwood Mac.

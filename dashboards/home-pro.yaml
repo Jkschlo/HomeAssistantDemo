@@ -1072,8 +1072,8 @@ views:
                                     }
                               - type: markdown
                                 content: >
-                                  **{{ state_attr('media_player.living_room', 'media_title') or 'Good Days' }}**
-                                  {{ state_attr('media_player.living_room', 'media_artist') or 'SZA' }}
+                                  **{{ state_attr('media_player.living_room', 'media_title') or 'The Chain' }}**
+                                  {{ state_attr('media_player.living_room', 'media_artist') or 'Fleetwood Mac' }}
                                 card_mod:
                                   style: |
                                     ha-card {
