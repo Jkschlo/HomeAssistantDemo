@@ -151,27 +151,27 @@ old = """input_text:
 new = """input_text:
   living_room_track:
     name: Living Room Track
-    initial: "Good Days"
+    initial: "The Chain"
     max: 64
   living_room_artist:
     name: Living Room Artist
-    initial: "SZA"
+    initial: "Fleetwood Mac"
     max: 64
   kitchen_track:
     name: Kitchen Track
-    initial: "Good Days"
+    initial: "The Chain"
     max: 64
   kitchen_artist:
     name: Kitchen Artist
-    initial: "SZA"
+    initial: "Fleetwood Mac"
     max: 64
   bedroom_track:
     name: Bedroom Track
-    initial: "Good Days"
+    initial: "The Chain"
     max: 64
   bedroom_artist:
     name: Bedroom Artist
-    initial: "SZA"
+    initial: "Fleetwood Mac"
     max: 64
 """
 if old not in text:
@@ -283,7 +283,7 @@ for zone in ("living_room", "kitchen", "bedroom"):
     text = text.replace(
         f"        media_artist: Demo Artist\n        media_album_name: Home Demo\n        media_play:",
         f"        media_artist: \"{{{{ states('input_text.{zone}_artist') }}}}\"\n"
-        f"        media_album_name: Good Days\n"
+        f"        media_album_name: Rumours\n"
         f"        media_next_track:\n"
         f"          - action: script.turn_on\n"
         f"            target:\n"
@@ -606,12 +606,12 @@ new = """            - input_boolean.demo_motion_hall
         target:
           entity_id: input_text.living_room_track
         data:
-          value: Good Days
+          value: The Chain
       - action: input_text.set_value
         target:
           entity_id: input_text.living_room_artist
         data:
-          value: SZA
+          value: Fleetwood Mac
       - action: input_number.set_value
         target:
           entity_id: input_number.living_room_volume
@@ -658,7 +658,7 @@ skip_scripts = r'''
           entity_id: input_text.living_room_track
         data:
           value: >-
-            {% set tracks = ['Good Days', 'Kill Bill', 'Snooze', 'Dreams'] %}
+            {% set tracks = ['The Chain', 'You Make Loving Fun', "I Don't Want to Know", 'Oh Daddy', 'Gold Dust Woman', 'Second Hand News', 'Dreams', 'Never Going Back Again', "Don't Stop", 'Go Your Own Way', 'Songbird'] %}
             {% set i = tracks.index(states('input_text.living_room_track')) if states('input_text.living_room_track') in tracks else -1 %}
             {{ tracks[(i + 1) % (tracks | length)] }}
       - action: input_text.set_value
@@ -666,7 +666,7 @@ skip_scripts = r'''
           entity_id: input_text.living_room_artist
         data:
           value: >-
-            {{ 'Fleetwood Mac' if is_state('input_text.living_room_track', 'Dreams') else 'SZA' }}
+            Fleetwood Mac
 
   sonos_previous_track:
     alias: Sonos Previous Track
@@ -678,7 +678,7 @@ skip_scripts = r'''
           entity_id: input_text.living_room_track
         data:
           value: >-
-            {% set tracks = ['Good Days', 'Kill Bill', 'Snooze', 'Dreams'] %}
+            {% set tracks = ['The Chain', 'You Make Loving Fun', "I Don't Want to Know", 'Oh Daddy', 'Gold Dust Woman', 'Second Hand News', 'Dreams', 'Never Going Back Again', "Don't Stop", 'Go Your Own Way', 'Songbird'] %}
             {% set i = tracks.index(states('input_text.living_room_track')) if states('input_text.living_room_track') in tracks else 0 %}
             {{ tracks[(i - 1) % (tracks | length)] }}
       - action: input_text.set_value
@@ -686,7 +686,7 @@ skip_scripts = r'''
           entity_id: input_text.living_room_artist
         data:
           value: >-
-            {{ 'Fleetwood Mac' if is_state('input_text.living_room_track', 'Dreams') else 'SZA' }}
+            Fleetwood Mac
 
   sonos_join_whole_home:
     alias: Join Whole Home
